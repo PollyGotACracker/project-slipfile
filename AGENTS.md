@@ -10,17 +10,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # 프로젝트 설명
 
-호스트가 만든 임시 Room에서 여러 게스트와 기기 또는 캠 화면을 실시간으로 공유하고 채팅으로 소통하며, 파일도 함께 주고받을 수 있는 서버 없는 실시간 룸 서비스이다.
+호스트가 만든 임시 Channel에서 여러 게스트와 기기 또는 캠 화면을 실시간으로 공유하고 채팅으로 소통하며, 파일도 함께 주고받을 수 있는 서버 없는 실시간 룸 서비스이다.
 
 # 주요 기능
 
-- 임시 Room 생성 및 입장
-- URL 및 QR 코드로 Room 공유
-- 호스트 기기 또는 캠 화면 공유
-- 참여자 실시간 채팅
-- 파일 실시간 전송
-- 브라우저에서 파일 실행
-- 파일 다운로드
+- WebRTC를 사용하여 호스트 기기 또는 캠 화면 공유
+- WebRTC를 사용한 파일 실시간 업로드와 다운로드
+- Supabase를 사용한 참여자 실시간 채팅
+- 호스트로 채널 생성 또는 게스트로 입장
+- URL 및 QR 코드를 통한 채널 공유
 
 # 기술 스택
 
@@ -31,7 +29,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # 아키텍처 원칙
 
-- Room, Participant 정보는 DB에 저장하지 않는다.
+- Channel, Participant 정보는 DB에 저장하지 않는다.
 - 파일은 서버나 Supabase Storage에 저장하지 않는다.
 - Presence는 게스트 상태 관리에 사용한다.
 - Broadcast는 WebRTC Signaling에 사용한다.
@@ -95,7 +93,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 기능 설명은 명사구로 작성하며, 2문장을 넘기지 않는다(e.g. `전체 참여자 목록을 반환하는 함수.`).
 - `—` 대신 `:`를 사용한다.
 - 주석이 길어지는 경우 문장 단위로 줄바꿈한다.
-- /utils, /types 폴더 내 코드는 기능 설명을 반드시 작성한다.
+- /utils, /lib, /types 폴더 내 코드는 기능 설명을 반드시 주석으로 작성한다.
 
 ## 문서 참고
 
