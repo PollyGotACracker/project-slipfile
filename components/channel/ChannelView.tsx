@@ -12,6 +12,7 @@ import { ChannelEnded } from "@/components/channel/ChannelEnded";
 import { ChannelSkeleton } from "@/components/channel/ChannelSkeleton";
 import { ChannelTopBar } from "@/components/channel/ChannelTopBar";
 import { TransferSidebar } from "@/components/channel/TransferRegion";
+import { FileShareProvider } from "@/components/channel/FileShareProvider";
 import { Button } from "@/components/ui/button";
 import { connectChannel, type ChannelSessionState } from "@/supabase/realtime";
 import { useParticipantSession } from "@/utils/participant";
@@ -22,7 +23,7 @@ interface ChannelViewProps {
   channelId: string;
 }
 
-// TODO: 목데이터. 실제 채팅 메시지는 WebRTC DataChannel 연동 후 대체한다.
+// TODO: 목데이터. 실제 채팅 메시지는 Supabase Realtime 연동 후 대체한다.
 const MOCK_CHAT_MESSAGES: ChatMessage[] = [
   {
     id: "m1",
@@ -134,39 +135,41 @@ export function ChannelView({ channelId }: ChannelViewProps) {
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <ChannelTopBar
-        title={channelState.title}
-        shareUrl={shareUrl}
-        connection={channelState.connection}
-        role={role}
-      />
-      <ConnectionBanner state={channelState.connection} />
+    <FileShareProvider channelId={channelId} session={participantSession} isEnabled={channelState.connection === "connected"}>
+      <div className="flex h-dvh flex-col overflow-hidden">
+        <ChannelTopBar
+          title={channelState.title}
+          shareUrl={shareUrl}
+          connection={channelState.connection}
+          role={role}
+        />
+        <ConnectionBanner state={channelState.connection} />
 
-      <div className="flex min-h-0 w-full flex-1">
-        <TransferSidebar role={role} />
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1">
-            {channelState.connection === "connected" ? (
-              <HostScreenPanel
-                role={role}
-                channelId={channelId}
-                session={participantSession}
-              />
-            ) : (
-              <ChannelSkeleton />
-            )}
+        <div className="flex min-h-0 w-full flex-1">
+          <TransferSidebar role={role} />
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1">
+              {channelState.connection === "connected" ? (
+                <HostScreenPanel
+                  role={role}
+                  channelId={channelId}
+                  session={participantSession}
+                />
+              ) : (
+                <ChannelSkeleton />
+              )}
+            </div>
+            <ParticipantsMain
+              participants={participants}
+              messages={MOCK_CHAT_MESSAGES}
+            />
           </div>
-          <ParticipantsMain
+          <ParticipantsSidebar
             participants={participants}
             messages={MOCK_CHAT_MESSAGES}
           />
         </div>
-        <ParticipantsSidebar
-          participants={participants}
-          messages={MOCK_CHAT_MESSAGES}
-        />
       </div>
-    </div>
+    </FileShareProvider>
   );
 }
