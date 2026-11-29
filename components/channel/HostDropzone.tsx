@@ -3,15 +3,16 @@
 import { UploadCloud } from "lucide-react";
 import { type DragEvent, useState } from "react";
 import { HostFilePickerButton } from "@/components/channel/HostFilePickerButton";
+import { useFileShare } from "@/components/channel/FileShareProvider";
 import { cn } from "@/utils/utils";
 
 interface HostDropzoneProps {
   className?: string;
 }
 
-// TODO: 실제 전송은 WebRTC 연동 작업에서 연결한다.
 export function HostDropzone({ className }: HostDropzoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
+  const { addFiles, isReady } = useFileShare();
 
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
@@ -25,6 +26,7 @@ export function HostDropzone({ className }: HostDropzoneProps) {
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setIsDragOver(false);
+    if (isReady) addFiles(Array.from(event.dataTransfer.files));
   }
 
   return (

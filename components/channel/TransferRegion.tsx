@@ -9,14 +9,28 @@ import { HostDropzone } from "@/components/channel/HostDropzone";
 import { HostFileList } from "@/components/channel/HostFileList";
 import { HostFilePickerButton } from "@/components/channel/HostFilePickerButton";
 import { IncomingFileList } from "@/components/channel/IncomingFileList";
+import { useFileShare } from "@/components/channel/FileShareProvider";
 
 interface TransferRegionProps {
   role: "host" | "participant";
 }
 
 export function TransferContent({ role }: TransferRegionProps) {
+  const { error, isReady } = useFileShare();
   return (
     <div className="space-y-4 p-4 flex flex-col grow">
+      {!isReady ? (
+        <p className="text-xs text-muted-foreground">파일 공유 연결 중…</p>
+      ) : (
+        <p className="text-xs text-muted-foreground">
+          파일당 50 MiB · 총 보관 100 MiB
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="text-xs text-destructive">
+          {error}
+        </p>
+      )}
       {role === "host" && <HostDropzone className="hidden lg:flex" />}
 
       <Card className="min-h-0 flex-1 animate-in fade-in duration-300">

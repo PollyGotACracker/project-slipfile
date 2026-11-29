@@ -5,7 +5,7 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-// TODO: 실제 메시지 전송은 WebRTC DataChannel 연동 후 연결한다.
+// TODO: 실제 메시지 전송은 Supabase Realtime 연동 후 연결한다.
 export function ChatComposer() {
   const [value, setValue] = useState("");
 
