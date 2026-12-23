@@ -1,12 +1,12 @@
 # ============================================================
 # Production 배포 워크플로우
-# develop → main PR이 merge될 때 실행
+# develop → master PR이 merge될 때 실행
 # ============================================================
 name: Deploy Production
 
 on:
   push:
-    branches: [main]
+    branches: [master]
 
 # Vercel 인증 환경변수
 env:
