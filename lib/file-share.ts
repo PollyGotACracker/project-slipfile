@@ -191,15 +191,16 @@ export function createFileShare(
     peer.abort.abort();
     peer.control?.close();
     peer.pc.close();
+    // 게스트가 Presence에 남아 있으면 sync가 다시 발생하지 않으므로 직접 재연결한다.
+    // ponytail: 고정 3초 간격 무제한 재시도. 연결 불가 게스트가 문제가 되면 횟수 제한을 추가한다.
+    if (session.isHost && !isClosed) setTimeout(handlePresenceSync, 3000);
   }
 
   function offerFile(peerId: string, fileId: string, file: File) {
     const id = `${peerId}:${fileId}`;
-    if (transfers.has(id)) return;
-    if (transfers.size >= 128)
-      throw new Error(
-        "전송 목록 한도에 도달했습니다. 기존 항목을 제거해 주세요.",
-      );
+    // 연결이 끊겨 실패한 항목은 다시 제안한다.
+    const existing = transfers.get(id);
+    if (existing && existing.status !== "failed") return;
     sendControl(peerId, {
       type: "offer",
       id: fileId,
@@ -240,8 +241,8 @@ export function createFileShare(
       const id = `${peerId}:${message.id}`;
       const transfer = transfers.get(id);
       if (message.type === "offer") {
-        if (session.isHost || !isFileOffer(message) || transfer) return;
-        if (transfers.size >= 64) {
+        if (session.isHost || !isFileOffer(message) || (transfer && transfer.status !== "failed")) return;
+        if (!transfer && transfers.size >= 64) {
           sendControl(peerId, { type: "reject", id: message.id });
           return;
         }
@@ -559,7 +560,9 @@ export function createFileShare(
             participant.connectionId !== signal.connectionId
           )
             return;
-          if (peer?.connectionId === signal.connectionId) return;
+          // 같은 connectionId라도 SDP가 다르면 호스트의 재연결 요청이다.
+          if (peer?.connectionId === signal.connectionId &&
+            peer.pc.remoteDescription?.sdp === signal.description.sdp) return;
           peer = createPeer(
             signal.from,
             signal.connectionId,
@@ -630,7 +633,8 @@ export function createFileShare(
       }
     }
     for (const [id, offer] of pendingOffers) {
-      if (!participants.has(id)) continue;
+      // Presence 갱신보다 먼저 도착한 offer는 다음 sync까지 보관한다.
+      if (participants.get(id)?.connectionId !== offer.connectionId) continue;
       pendingOffers.delete(id);
       enqueueSignal(offer);
     }

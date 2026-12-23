@@ -9,7 +9,7 @@ export function IncomingFileList() {
   const { files, download, isReady } = useFileShare();
   const incomingFiles = files.filter((file) => file.direction === "incoming");
   const isReceiving = incomingFiles.some((file) => file.status === "receiving");
-  if (!isReady)
+  if (!isReady && incomingFiles.length === 0)
     return (
       <p className="p-4 text-sm text-muted-foreground">
         공유 파일을 준비 중입니다.
